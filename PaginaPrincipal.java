@@ -9,11 +9,12 @@ public class PaginaPrincipal extends JFrame implements ActionListener {
     private CollectionsPlaylist playlists;
     private JPanel playlistsPanel;
     private Playlist meGustasPlaylist;
+    private Usuario activo;
 
     public PaginaPrincipal(CollectionsPlaylist playlists, Usuario activo) {
         this.playlists = playlists;
 
-        // Encontrar o crear la playlist "ME GUSTAS"
+        // Encontrar o crear la playlist "Tus me Gusta"
         meGustasPlaylist = playlists.getPlaylists().values().stream()
                 .filter(p -> "Tus me Gusta".equals(p.getNombre()))
                 .findFirst()
@@ -22,7 +23,7 @@ public class PaginaPrincipal extends JFrame implements ActionListener {
                     playlists.agregarPlaylist(newPlaylist);
                     return newPlaylist;
                 });
-
+        this.activo = activo;
         setTitle("Spotifake");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
@@ -99,10 +100,14 @@ public class PaginaPrincipal extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         String playlistName = e.getActionCommand();
+        System.out.println("Playlist seleccionada: " + playlistName); // Información de depuración
 
         Playlist selectedPlaylist = playlists.getPlaylists().get(playlistName);
         if (selectedPlaylist != null) {
-            new PaginaPlaylist(selectedPlaylist, meGustasPlaylist, playlists);
+            System.out.println("Abriendo playlist: " + playlistName); // Información de depuración
+            new PaginaPlaylist(selectedPlaylist, meGustasPlaylist, playlists, activo);
+        } else {
+            System.out.println("Playlist no encontrada: " + playlistName); // Información de depuración
         }
     }
 }

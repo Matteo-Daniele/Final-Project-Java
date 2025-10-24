@@ -18,11 +18,12 @@ public class PaginaPlaylist extends JFrame implements ActionListener {
     File f = new File("zCanciones.json");
     File f3 = new File("zplaylists.json");
     File f2 = new File("Usuarios.json");
- 
-        public PaginaPlaylist(Playlist playlist, Playlist meGustasPlaylist, CollectionsPlaylist playlists) {
+
+    public PaginaPlaylist(Playlist playlist, Playlist meGustasPlaylist, CollectionsPlaylist playlists, Usuario activo) {
         this.playlist = playlist;
         this.meGustasPlaylist = meGustasPlaylist;
         this.playlists = playlists;
+        usuarios = new CollectionUsuarios();
 
         setTitle(playlist.getNombre());
         setDefaultCloseOperation(DISPOSE_ON_CLOSE); // Permitir cerrar esta ventana sin cerrar la aplicación
@@ -33,6 +34,11 @@ public class PaginaPlaylist extends JFrame implements ActionListener {
         // Ajustar el tamaño de los iconos
         heartIcon = cargarIcono("Media/heart-icon.png", 20, 20);
         filledHeartIcon = cargarIcono("Media/filled-heart-icon.png", 20, 20);
+        usuarios.leerArchivo(f2);
+        ArrayList<Usuario> usuariosaux = new ArrayList<>();
+        for (Usuario auxi : usuarios.getUsuarios().values()) {
+            usuariosaux.add(auxi);
+        }
 
         for (Cancion cancion : playlist.getCancionesPlaylist()) {
             JPanel cancionPanel = new JPanel(new BorderLayout());
@@ -44,26 +50,28 @@ public class PaginaPlaylist extends JFrame implements ActionListener {
             likeButton.setActionCommand(cancion.getNombre());
             likeButton.addActionListener(e -> {
                 if (meGustasPlaylist.getCancionesPlaylist().contains(cancion)) {
-                    usuarios.leerArchivo(f2);
                     meGustasPlaylist.eliminarCancion(cancion);
                     likeButton.setIcon(heartIcon);
-                    ArrayList<Usuario>usuariosaux = new ArrayList<>();
-
-                    for(Usuario auxi : usuarios.getUsuarios().values()){
-                        usuariosaux.add(auxi);
-                    }
-                    
-                    usuarios.reescribirArchivoLinea(f2, usuariosaux);
+                    activo.setTusMeGusta(meGustasPlaylist);
                 } else {
                     meGustasPlaylist.agregarCancion(cancion);
                     likeButton.setIcon(filledHeartIcon);
+                    activo.setTusMeGusta(meGustasPlaylist);
                 }
             });
             cancionPanel.add(likeButton, BorderLayout.EAST);
 
             cancionesPanel.add(cancionPanel);
         }
-
+        int i = 0;
+        for (Usuario aux : usuariosaux) {
+            if (aux.getNickname().equals(activo.getNickname())) {
+                break;
+            }
+            i++;
+        }
+        usuariosaux.set(i, activo);
+        usuarios.reescribirArchivoLinea(f2, usuariosaux);
         add(new JScrollPane(cancionesPanel), BorderLayout.CENTER);
 
         pack();

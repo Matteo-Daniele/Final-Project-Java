@@ -217,6 +217,8 @@ public class LoginWindow extends JFrame {
         // Lee el TreeMap de usuarios desde el archivo JSON
         CollectionUsuarios usuarios = new CollectionUsuarios();
         usuarios.leerArchivo(archivo);
+        canciones.bajarArchivo(f);
+        playlists.bajarArchivo(f3);
     
         // Recorre el TreeMap de usuarios para encontrar el usuario correspondiente
         if (usuarios.comprobarNickname(username)) {
@@ -229,8 +231,6 @@ public class LoginWindow extends JFrame {
                     if(aux.getNickname().equalsIgnoreCase(activo)){
                         Usuario activoaux = aux;
                         playlists.agregarPlaylist(aux.getTusMeGusta());
-                        canciones.bajarArchivo(f);
-                        playlists.bajarArchivo(f3);
                         SwingUtilities.invokeLater(() -> new PaginaPrincipal(playlists, activoaux));
                         break;
                     }
